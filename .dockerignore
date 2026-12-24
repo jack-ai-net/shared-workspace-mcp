@@ -1,0 +1,10 @@
+.git
+.venv
+.env
+workspace
+tests
+__pycache__
+.pytest_cache
+aws
+backup.log
+scripts
