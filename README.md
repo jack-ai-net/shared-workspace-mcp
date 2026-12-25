@@ -35,6 +35,21 @@ what was handed over, never the other app's chat.
 - **Optional S3 backup** that keeps deleted and changed files recoverable for 30 days.
 - **Small.** One container, no database.
 
+## How it compares
+
+Notion and Google Drive are where people keep their work. Studio Hub is where AI apps pass work to each other. It is a
+bridge between them, not a replacement for either.
+
+| | Studio Hub | Notion | Google Drive | An AI app's own memory |
+|---|---|---|---|---|
+| **Made for** | Handing work between AI apps | Notes and team planning | Storing and sharing files | Remembering things about you |
+| **Your data lives** | On your server | With Notion | With Google | With that app's provider |
+| **Handoffs** | Built in: summary, decisions, next steps | You set up your own | You set up your own | Stay in that app |
+| **Format** | A normal folder with Markdown | Notion pages | Files | Not files |
+
+**Choose something else** if you need a visual editor, a mobile app or separate permissions for each person. Studio Hub
+has none of these, and you host it yourself.
+
 ## Tools
 
 | Tool | What it does |
