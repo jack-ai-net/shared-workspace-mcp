@@ -1,14 +1,16 @@
-# Studio Hub MCP
+# Shared Workspace MCP
 
 **One shared workspace for ChatGPT, Claude and your other AI apps.**
 
+Previously Studio Hub MCP. The `studio-hub` command and `STUDIO_HUB_*` environment variables retain their names for compatibility.
+
 You plan something in ChatGPT, then want Claude to build it. Today that means copying the discussion across, and
-copying the result back. Studio Hub gives both apps the same folder on a server you control: one hands the work over,
+copying the result back. Shared Workspace gives both apps the same folder on a server you control: one hands the work over,
 the other picks it up.
 
 ```mermaid
 flowchart LR
-    A[ChatGPT desktop / Codex] -->|MCP| H[Studio Hub]
+    A[ChatGPT desktop / Codex] -->|MCP| H[Shared Workspace]
     B[Claude] -->|MCP| H
     C[Other MCP clients] -->|MCP| H
     H --> W[(Your workspace folder)]
@@ -37,17 +39,17 @@ what was handed over, never the other app's chat.
 
 ## How it compares
 
-Notion and Google Drive are where people keep their work. Studio Hub is where AI apps pass work to each other. It is a
+Notion and Google Drive are where people keep their work. Shared Workspace is where AI apps pass work to each other. It is a
 bridge between them, not a replacement for either.
 
-| | Studio Hub | Notion | Google Drive | An AI app's own memory |
+| | Shared Workspace | Notion | Google Drive | An AI app's own memory |
 |---|---|---|---|---|
 | **Made for** | Handing work between AI apps | Notes and team planning | Storing and sharing files | Remembering things about you |
 | **Your data lives** | On your server | With Notion | With Google | With that app's provider |
 | **Handoffs** | Built in: summary, decisions, next steps | You set up your own | You set up your own | Stay in that app |
 | **Format** | A normal folder with Markdown | Notion pages | Files | Not files |
 
-**Choose something else** if you need a visual editor, a mobile app or separate permissions for each person. Studio Hub
+**Choose something else** if you need a visual editor, a mobile app or separate permissions for each person. Shared Workspace
 has none of these, and you host it yourself.
 
 ## Tools
@@ -69,8 +71,8 @@ Images, videos, PDFs and other binary files appear with their name and size. The
 You need Docker with Compose.
 
 ```bash
-git clone https://github.com/jack-ai-net/studio-hub-mcp.git
-cd studio-hub-mcp
+git clone https://github.com/jack-ai-net/shared-workspace-mcp.git
+cd shared-workspace-mcp
 sed "s/^STUDIO_HUB_TOKEN=.*/STUDIO_HUB_TOKEN=$(openssl rand -hex 32)/" .env.example > .env
 chmod 600 .env
 mkdir -p workspace
@@ -150,7 +152,7 @@ the workspace's `.trash` folder. With a bucket set, it then mirrors the workspac
 2. Create an access key for that user and save it on the server in `aws/credentials`, readable only by you.
 3. Set `STUDIO_HUB_S3_BUCKET` and `AWS_REGION` in `.env`.
 4. Run it daily from cron:
-   `30 3 * * * /path/to/studio-hub-mcp/scripts/nightly.sh >> /path/to/studio-hub-mcp/backup.log 2>&1`
+   `30 3 * * * /path/to/shared-workspace-mcp/scripts/nightly.sh >> /path/to/shared-workspace-mcp/backup.log 2>&1`
 
 This is a backup, not an archive: a file deleted from the workspace also leaves S3 for good after 30 days.
 
