@@ -2,7 +2,7 @@ import os
 
 import pytest
 
-from studio_hub.store import MAX_READ_CHARS, Store, StoreError
+from shared_workspace_mcp.store import MAX_READ_CHARS, Store, StoreError
 
 
 @pytest.fixture

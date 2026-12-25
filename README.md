@@ -2,7 +2,7 @@
 
 **One shared workspace for ChatGPT, Claude and your other AI apps.**
 
-Previously Studio Hub MCP. The `studio-hub` command and `STUDIO_HUB_*` environment variables retain their names for compatibility.
+Previously Studio Hub MCP. If you installed v0.1.0, see [Upgrading from v0.1.0](#upgrading-from-v010).
 
 You plan something in ChatGPT, then want Claude to build it. Today that means copying the discussion across, and
 copying the result back. Shared Workspace gives both apps the same folder on a server you control: one hands the work over,
@@ -19,9 +19,9 @@ flowchart LR
 
 ## How it feels
 
-> **You, in ChatGPT:** Hand this over to studio-hub as "spring campaign".
+> **You, in ChatGPT:** Hand this over to shared-workspace as "spring campaign".
 >
-> **You, in Claude:** Continue "spring campaign" from studio-hub.
+> **You, in Claude:** Continue "spring campaign" from shared-workspace.
 >
 > **You, back in ChatGPT:** What did Claude change in "spring campaign"?
 
@@ -73,7 +73,7 @@ You need Docker with Compose.
 ```bash
 git clone https://github.com/jack-ai-net/shared-workspace-mcp.git
 cd shared-workspace-mcp
-sed "s/^STUDIO_HUB_TOKEN=.*/STUDIO_HUB_TOKEN=$(openssl rand -hex 32)/" .env.example > .env
+sed "s/^SHARED_WORKSPACE_TOKEN=.*/SHARED_WORKSPACE_TOKEN=$(openssl rand -hex 32)/" .env.example > .env
 chmod 600 .env
 mkdir -p workspace
 docker compose up -d --build
@@ -88,7 +88,7 @@ writable by user ID 1000.
 With [uv](https://docs.astral.sh/uv/) installed, after the `sed` and `mkdir` steps above:
 
 ```bash
-STUDIO_HUB_ROOT=./workspace uv run --env-file .env studio-hub
+SHARED_WORKSPACE_ROOT=./workspace uv run --env-file .env shared-workspace-mcp
 ```
 
 </details>
@@ -100,14 +100,14 @@ Use the token from `.env`. For a remote server, replace the address with your ow
 **Claude Code**
 
 ```bash
-claude mcp add --scope user --transport http studio-hub http://127.0.0.1:8050/mcp \
+claude mcp add --scope user --transport http shared-workspace http://127.0.0.1:8050/mcp \
   --header "Authorization: Bearer YOUR_TOKEN"
 ```
 
 **ChatGPT desktop app and Codex**, in `~/.codex/config.toml`:
 
 ```toml
-[mcp_servers.studio-hub]
+[mcp_servers.shared-workspace]
 url = "http://127.0.0.1:8050/mcp"
 http_headers = { Authorization = "Bearer YOUR_TOKEN" }
 ```
@@ -121,16 +121,16 @@ Restart the app after connecting it.
 
 | Setting in `.env` | Default | Meaning |
 |---|---|---|
-| `STUDIO_HUB_TOKEN` | none, required | Access token, at least 32 characters |
-| `STUDIO_HUB_WORKSPACE` | `./workspace` | The one folder to share |
-| `STUDIO_HUB_PORT` | `8050` | Port on this machine |
-| `STUDIO_HUB_ALLOWED_HOSTS` | localhost only | Public host name when behind a proxy |
-| `STUDIO_HUB_S3_BUCKET` | none | Bucket for the nightly backup |
+| `SHARED_WORKSPACE_TOKEN` | none, required | Access token, at least 32 characters |
+| `SHARED_WORKSPACE_FOLDER` | `./workspace` in `.env.example`, required | The one folder to share |
+| `SHARED_WORKSPACE_PORT` | `8050` | Port on this machine |
+| `SHARED_WORKSPACE_ALLOWED_HOSTS` | localhost only | Public host name when behind a proxy |
+| `SHARED_WORKSPACE_S3_BUCKET` | none | Bucket for the nightly backup |
 | `AWS_REGION` | none | Region of that bucket |
 
 ## Remote access
 
-Put an HTTPS proxy in front, and set `STUDIO_HUB_ALLOWED_HOSTS` to its host name. For nginx:
+Put an HTTPS proxy in front, and set `SHARED_WORKSPACE_ALLOWED_HOSTS` to its host name. For nginx:
 
 ```nginx
 location = /mcp {
@@ -150,11 +150,42 @@ the workspace's `.trash` folder. With a bucket set, it then mirrors the workspac
 1. Where the AWS CLI is signed in, run `scripts/setup-s3.sh <bucket> <region>`. It makes a private bucket and a user
    that can only back up to it.
 2. Create an access key for that user and save it on the server in `aws/credentials`, readable only by you.
-3. Set `STUDIO_HUB_S3_BUCKET` and `AWS_REGION` in `.env`.
+3. Set `SHARED_WORKSPACE_S3_BUCKET` and `AWS_REGION` in `.env`.
 4. Run it daily from cron:
    `30 3 * * * /path/to/shared-workspace-mcp/scripts/nightly.sh >> /path/to/shared-workspace-mcp/backup.log 2>&1`
 
 This is a backup, not an archive: a file deleted from the workspace also leaves S3 for good after 30 days.
+
+## Upgrading from v0.1.0
+
+v0.1.0 was called Studio Hub, and its names changed without aliases. Your projects, handoffs, access token, address,
+S3 bucket and tool names stay the same.
+
+| | v0.1.0 | Now |
+|---|---|---|
+| Package | `studio-hub-mcp` | `shared-workspace-mcp` |
+| Command | `studio-hub` | `shared-workspace-mcp` |
+| Python module | `studio_hub` | `shared_workspace_mcp` |
+| Compose service | `studio-hub` | `shared-workspace` |
+| Shared folder setting | `STUDIO_HUB_WORKSPACE` | `SHARED_WORKSPACE_FOLDER` |
+| Other settings | `STUDIO_HUB_*` | `SHARED_WORKSPACE_*` |
+
+In the folder you installed it in:
+
+```bash
+docker compose down
+git pull
+sed -i.bak -e 's/^STUDIO_HUB_WORKSPACE=/SHARED_WORKSPACE_FOLDER=/' -e 's/^STUDIO_HUB_/SHARED_WORKSPACE_/' .env && rm .env.bak
+docker compose up -d --build
+```
+
+Stop the old version first, as above: its container has another name and would keep the port. If you skip the `sed`
+step, the server and the nightly script stop with an error rather than run with missing settings.
+
+Connected apps keep working as they are. The name `studio-hub` in their settings is only a label. To change it, remove
+the old entry and [connect the app again](#connect-your-apps).
+
+To go back, stop the server, run `git checkout v0.1.0`, reverse the names in `.env`, and start it again.
 
 ## Security
 

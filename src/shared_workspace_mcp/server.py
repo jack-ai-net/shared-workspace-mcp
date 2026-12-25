@@ -15,7 +15,7 @@ from pydantic import Field
 
 from .store import Store, StoreError
 
-INSTRUCTIONS = """Studio Hub is the workspace this user shares between their AI apps.
+INSTRUCTIONS = """Shared Workspace is the workspace this user shares between their AI apps.
 When they ask to continue work, call get_handoff first (list_projects if the project is unclear).
 When they ask to hand work over, call save_handoff with enough detail for another AI that cannot see this chat.
 Archive a project only when the user asks for that project by name.
@@ -30,7 +30,7 @@ Items = Annotated[list[Annotated[str, Field(max_length=2000)]], Field(max_length
 
 
 def create_server(store: Store) -> MCPServer:
-    mcp = MCPServer("studio_hub", instructions=INSTRUCTIONS)
+    mcp = MCPServer("shared_workspace", instructions=INSTRUCTIONS)
 
     def run(action, *args):
         try:
@@ -119,7 +119,7 @@ class RequireToken:
 
 def create_app(store: Store, token: str, allowed_hosts: list[str]):
     if len(token) < 32:
-        raise ValueError("STUDIO_HUB_TOKEN must have at least 32 characters. Make one with: openssl rand -hex 32")
+        raise ValueError("SHARED_WORKSPACE_TOKEN must have at least 32 characters. Make one with: openssl rand -hex 32")
     app = create_server(store).streamable_http_app(
         stateless_http=True,
         json_response=True,
@@ -131,15 +131,17 @@ def create_app(store: Store, token: str, allowed_hosts: list[str]):
 
 
 def main() -> None:
-    root = Path(os.environ.get("STUDIO_HUB_ROOT", "workspace"))
-    hosts = os.environ.get("STUDIO_HUB_ALLOWED_HOSTS") or "localhost:*,127.0.0.1:*"
+    if any(name.startswith("STUDIO_HUB_") for name in os.environ):
+        sys.exit("shared-workspace-mcp: STUDIO_HUB_* settings were renamed. See Upgrading in README.md.")
+    root = Path(os.environ.get("SHARED_WORKSPACE_ROOT", "workspace"))
+    hosts = os.environ.get("SHARED_WORKSPACE_ALLOWED_HOSTS") or "localhost:*,127.0.0.1:*"
     try:
         app = create_app(
-            Store(root), os.environ.get("STUDIO_HUB_TOKEN", ""), [h.strip() for h in hosts.split(",") if h.strip()]
+            Store(root), os.environ.get("SHARED_WORKSPACE_TOKEN", ""), [h.strip() for h in hosts.split(",") if h.strip()]
         )
     except (ValueError, OSError) as error:
-        sys.exit(f"studio-hub: {error}")
-    uvicorn.run(app, host=os.environ.get("STUDIO_HUB_HOST", "127.0.0.1"), port=int(os.environ.get("STUDIO_HUB_PORT", "8050")))
+        sys.exit(f"shared-workspace-mcp: {error}")
+    uvicorn.run(app, host=os.environ.get("SHARED_WORKSPACE_HOST", "127.0.0.1"), port=int(os.environ.get("SHARED_WORKSPACE_PORT", "8050")))
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 [project]
-name = "studio-hub-mcp"
-version = "0.1.0"
+name = "shared-workspace-mcp"
+version = "0.2.0"
 description = "One shared workspace for ChatGPT, Claude and any other MCP client"
 readme = "README.md"
 license = "MIT"
@@ -10,7 +10,7 @@ requires-python = ">=3.11"
 dependencies = ["mcp>=2.4,<3", "uvicorn>=0.30"]
 
 [project.scripts]
-studio-hub = "studio_hub.server:main"
+shared-workspace-mcp = "shared_workspace_mcp.server:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]
@@ -20,4 +20,4 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/studio_hub"]
+packages = ["src/shared_workspace_mcp"]

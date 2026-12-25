@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from studio_hub.store import stamp
+from shared_workspace_mcp.store import stamp
 
 SCRIPT = Path(__file__).parent.parent / "scripts" / "nightly.sh"
 
@@ -26,7 +26,7 @@ def hub(tmp_path):
 
 
 def run(hub, bucket):
-    (hub / ".env").write_text(f"STUDIO_HUB_WORKSPACE={hub / 'my work'}\nSTUDIO_HUB_S3_BUCKET={bucket}\nAWS_REGION=eu\n")
+    (hub / ".env").write_text(f"SHARED_WORKSPACE_FOLDER={hub / 'my work'}\nSHARED_WORKSPACE_S3_BUCKET={bucket}\nAWS_REGION=eu\n")
     env = {**os.environ, "PATH": f"{hub / 'bin'}:{os.environ['PATH']}", "DOCKER_CALL": str(hub / "call")}
     return subprocess.run([hub / "scripts" / "nightly.sh"], env=env, capture_output=True, text=True)
 
@@ -49,6 +49,14 @@ def test_backup_mirrors_without_the_trash(hub):
     assert run(hub, "bucket").returncode == 0
     call = (hub / "call").read_text()
     assert "s3://bucket/workspace" in call and "--delete" in call and "--exclude .trash/*" in call
+
+
+def test_a_half_renamed_env_fails_instead_of_skipping_the_backup(hub):
+    old = hub / "my work" / ".trash" / f"{stamp(datetime.now(timezone.utc) - timedelta(days=31))} old"
+    old.mkdir()
+    result = run(hub, "\nSTUDIO_HUB_S3_BUCKET=bucket")
+    assert result.returncode != 0 and "renamed" in result.stderr
+    assert old.exists() and not (hub / "call").exists()
 
 
 def test_an_empty_workspace_does_not_empty_the_backup(hub):
