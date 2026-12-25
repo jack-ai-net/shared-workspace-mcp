@@ -3,6 +3,9 @@ name = "studio-hub-mcp"
 version = "0.1.0"
 description = "One shared workspace for ChatGPT, Claude and any other MCP client"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Sohaib Alslamat" }, { name = "JackAI" }]
 requires-python = ">=3.11"
 dependencies = ["mcp>=2.4,<3", "uvicorn>=0.30"]
 

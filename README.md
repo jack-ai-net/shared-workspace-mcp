@@ -54,7 +54,7 @@ Images, videos, PDFs and other binary files appear with their name and size. The
 You need Docker with Compose.
 
 ```bash
-git clone https://github.com/sohepalslamat/studio-hub-mcp.git
+git clone https://github.com/jack-ai-net/studio-hub-mcp.git
 cd studio-hub-mcp
 sed "s/^STUDIO_HUB_TOKEN=.*/STUDIO_HUB_TOKEN=$(openssl rand -hex 32)/" .env.example > .env
 chmod 600 .env
@@ -156,3 +156,7 @@ uv run pytest
 ```
 
 `store.py` holds the files and projects, and `server.py` the MCP tools and the token check.
+
+## License
+
+[MIT](LICENSE). Built by [Sohaib Alslamat](https://github.com/sohepalslamat), founder of [JackAI](https://jack-ai.net).
