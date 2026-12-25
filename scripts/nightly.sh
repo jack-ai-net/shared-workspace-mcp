@@ -4,8 +4,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 setting() { sed -n "s/^$1=//p" .env; }
 
-workspace=$(realpath "$(setting STUDIO_HUB_WORKSPACE)")
-bucket=$(setting STUDIO_HUB_S3_BUCKET)
+# Without this, a half-renamed .env would skip the backup and still look like a success.
+if grep -q '^STUDIO_HUB_' .env; then
+  echo "ERROR: STUDIO_HUB_* settings in .env were renamed. See Upgrading in README.md." >&2
+  exit 1
+fi
+workspace=$(realpath "$(setting SHARED_WORKSPACE_FOLDER)")
+bucket=$(setting SHARED_WORKSPACE_S3_BUCKET)
 region=$(setting AWS_REGION)
 cutoff=$(python3 -c 'from datetime import *; print((datetime.now(timezone.utc) - timedelta(days=30)).strftime("%Y-%m-%dT%H-%M-%S"))')
 echo "$(date -u +%FT%TZ) start"

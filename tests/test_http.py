@@ -20,8 +20,8 @@ def url(tmp_path):
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    env = {**os.environ, "STUDIO_HUB_ROOT": str(tmp_path), "STUDIO_HUB_TOKEN": TOKEN, "STUDIO_HUB_PORT": str(port)}
-    server = subprocess.Popen([sys.executable, "-m", "studio_hub.server"], env=env)
+    env = {**os.environ, "SHARED_WORKSPACE_ROOT": str(tmp_path), "SHARED_WORKSPACE_TOKEN": TOKEN, "SHARED_WORKSPACE_PORT": str(port)}
+    server = subprocess.Popen([sys.executable, "-m", "shared_workspace_mcp.server"], env=env)
     try:
         for _ in range(100):
             try:
@@ -70,6 +70,12 @@ def test_unknown_host_is_refused(url):
 
 
 def test_short_token_stops_the_server(tmp_path):
-    env = {**os.environ, "STUDIO_HUB_ROOT": str(tmp_path), "STUDIO_HUB_TOKEN": "short"}
-    result = subprocess.run([sys.executable, "-m", "studio_hub.server"], env=env, capture_output=True, text=True, timeout=20)
+    env = {**os.environ, "SHARED_WORKSPACE_ROOT": str(tmp_path), "SHARED_WORKSPACE_TOKEN": "short"}
+    result = subprocess.run([sys.executable, "-m", "shared_workspace_mcp.server"], env=env, capture_output=True, text=True, timeout=20)
     assert result.returncode != 0 and "at least 32" in result.stderr
+
+
+def test_old_setting_names_are_refused(tmp_path):
+    env = {**os.environ, "STUDIO_HUB_ROOT": str(tmp_path), "SHARED_WORKSPACE_TOKEN": TOKEN}
+    result = subprocess.run([sys.executable, "-m", "shared_workspace_mcp.server"], env=env, capture_output=True, text=True, timeout=20)
+    assert result.returncode != 0 and "renamed" in result.stderr

@@ -1,14 +1,14 @@
 services:
-  studio-hub:
+  shared-workspace:
     build: .
     restart: unless-stopped
     # Reachable from this machine only. Put an HTTPS proxy in front for remote access.
-    ports: ["127.0.0.1:${STUDIO_HUB_PORT:-8050}:8050"]
+    ports: ["127.0.0.1:${SHARED_WORKSPACE_PORT:-8050}:8050"]
     environment:
-      STUDIO_HUB_TOKEN: ${STUDIO_HUB_TOKEN:?Set STUDIO_HUB_TOKEN in .env}
-      STUDIO_HUB_ALLOWED_HOSTS: ${STUDIO_HUB_ALLOWED_HOSTS:-}
+      SHARED_WORKSPACE_TOKEN: ${SHARED_WORKSPACE_TOKEN:?Set SHARED_WORKSPACE_TOKEN in .env. Coming from v0.1.0? See Upgrading in README.md}
+      SHARED_WORKSPACE_ALLOWED_HOSTS: ${SHARED_WORKSPACE_ALLOWED_HOSTS:-}
     # The container sees this one folder and nothing else on the machine.
-    volumes: ["${STUDIO_HUB_WORKSPACE:-./workspace}:/workspace"]
+    volumes: ["${SHARED_WORKSPACE_FOLDER:?Set SHARED_WORKSPACE_FOLDER in .env}:/workspace"]
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
