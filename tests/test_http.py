@@ -79,3 +79,15 @@ def test_old_setting_names_are_refused(tmp_path):
     env = {**os.environ, "STUDIO_HUB_ROOT": str(tmp_path), "SHARED_WORKSPACE_TOKEN": TOKEN}
     result = subprocess.run([sys.executable, "-m", "shared_workspace_mcp.server"], env=env, capture_output=True, text=True, timeout=20)
     assert result.returncode != 0 and "renamed" in result.stderr
+
+
+def test_every_tool_states_all_four_hints(url):
+    async def run():
+        async with httpx2.AsyncClient(headers={"Authorization": f"Bearer {TOKEN}"}) as http:
+            async with Client(streamable_http_client(url, http_client=http)) as client:
+                return (await client.list_tools()).tools
+
+    for tool in asyncio.run(run()):
+        hints = tool.annotations
+        stated = [hints.read_only_hint, hints.destructive_hint, hints.idempotent_hint, hints.open_world_hint]
+        assert all(isinstance(hint, bool) for hint in stated), tool.name
